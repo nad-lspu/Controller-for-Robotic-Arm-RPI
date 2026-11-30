@@ -30,6 +30,16 @@ app.on("ready", async () => {
     backgroundColor: "#505050",
   });
 
+  mainWindow.on("closed", () => {
+      wsCamera?.close();
+      wsCamera = null;
+
+      wsServo?.close();
+      wsServo = null;
+
+      console.log("Electron window closed. WebSockets disconnected.");
+  });
+
   if (isDev()) mainWindow.loadURL("http://localhost:5123");
   else
     mainWindow.loadFile(path.join(app.getAppPath(), "dist-react/index.html"));

@@ -45,6 +45,10 @@ export function ipcWebcontentsSend<Key extends keyof EventPayloadMapping>(
     payload: EventPayloadMapping[Key],
     webcontents: WebContents
 ) {
+    if (webcontents.isDestroyed()) {
+        return;
+    }
+
     webcontents.send(key, payload);
 }
 

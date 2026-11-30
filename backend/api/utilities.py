@@ -10,7 +10,7 @@ def initial_servo_angle_setup():
     try:
         default_angles = {
             'channel_0': 90,
-            'channel_1': 25,
+            'channel_1': 40,
             'channel_2': 0,
             'channel_3': 80,
             'channel_4': 90,

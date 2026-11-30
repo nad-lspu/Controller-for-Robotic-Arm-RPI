@@ -9,6 +9,8 @@ electron.contextBridge.exposeInMainWorld("electron", {
   setServoAngle: (angle, servo_channel) =>
     ipcSend("setServoAngle", { angle, servo_channel }),
   getCurrentAngles: () => ipcInvoke("getCurrentAngles"),
+  setDetectionSettings: (settings) =>
+    ipcInvoke("setDetectionSettings", settings),
   closeApplication: () => ipcInvoke("closeApplication"),
   signIn: (signInParams) => ipcInvoke("signIn", signInParams),
   register: (registerCredentials) => ipcInvoke("register", registerCredentials),

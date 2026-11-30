@@ -1,105 +1,224 @@
+/* Page layout */
 .vision-main-container {
-    height: 100vh;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    width: 100%;
 }
 
 .vision-content-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
     padding: 1rem 2.4rem;
-    flex-grow: 1;
-    max-height: 100vh;
+    overflow-y: auto;
+
+    /* Defensive: neutralize a global .scrollable height cap, if one exists */
+    max-height: none;
+
+    /* Lets the layout react to real content width (sidebar excluded) */
+    container-type: inline-size;
+}
+
+.vision-content-container::-webkit-scrollbar {
+    width: 12px;
+}
+
+.vision-content-container::-webkit-scrollbar-thumb {
+    background-color: var(--text-input-hint);
+    border-radius: 12px;
+    border: 3px solid var(--bg-to);
+}
+
+/* Workspace: stacked by default, two columns when there's room */
+/* Workspace: simple vertical stack */
+.vision-workspace {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
-.vision-content-container.scrollable {
-  overflow-y: scroll;
-}
-
-.vision-content-container.scrollable::-webkit-scrollbar {
-  width: 22px;
-}
-
-.vision-content-container.scrollable::-webkit-scrollbar-thumb {
-  background-color: var(--text-input-hint);
-  border-radius: 12px;
-  border: 3px solid var(--bg-to);
-  margin-right: 4px;
-  border: 5px solid var(--bg-to);
-}
-
-.vision-feed-container {
-    background-color: black;
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-}
-
-.vision-feed-container header {
-    padding: 1rem;
-    background-color: var(--bg-body);
+/* Toolbar above the feed */
+.vision-toolbar {
     display: flex;
-    justify-content: center;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.5rem;
-    border-radius: 12px 12px 0 0;
+    justify-content: space-between;
+    gap: 0.75rem;
 }
 
-.vision-feed-container
-.vision-start-btn {
-    padding: 0.75rem;
+
+/* Settings panel below the feed: two columns */
+.vision-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1.25rem;
+    background-color: var(--bg-from);
     border: 1px solid var(--bg-outline);
     border-radius: 12px;
-    font-weight: bold;
-    color: var(--online-accent);
-    background-color: var(--online-button-bg-dim);
-    transition-property: opacity;
-    transition-duration: 180ms;
+    min-width: 0;
 }
 
-.vision-feed-container
+@media (max-width: 600px) {
+    .vision-content-container {
+        padding: 1rem;
+    }
+
+    .vision-controls {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Camera feed */
+.vision-camera-feed {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 60vh;
+    margin-inline: auto;
+    overflow: hidden;
+    position: relative;
+    background-color: #080D16;
+    border: 1px solid var(--bg-outline);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-general);
+}
+
+.vision-camera-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.vision-camera-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    height: 100%;
+    color: white;
+}
+
+/* Status pill */
+.vision-detection-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-general);
+}
+
+.vision-status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--text-input-hint);
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.vision-detection-status.is-active .vision-status-dot {
+    background-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+}
+
+/* Buttons */
+.vision-action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.vision-start-btn,
 .vision-stop-btn {
-    padding: 0.75rem;
+    padding: 0.65rem 1rem;
     border: 1px solid var(--bg-outline);
-    border-radius: 12px;
-    font-weight: bold;
-    color: var(--offline-accent);
-    background-color: var(--offline-button-bg-dim);
-    transition-property: opacity;
-    transition-duration: 180ms;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-general);
+    cursor: pointer;
+    transition: opacity 150ms ease;
 }
 
-.vision-feed-container
-button:hover {
+.vision-start-btn {
+    background-color: var(--primary-button);
+}
+
+.vision-stop-btn {
+    background-color: var(--bg-outline);
+}
+
+.vision-start-btn:hover:not(:disabled),
+.vision-stop-btn:hover:not(:disabled) {
     opacity: 0.8;
+}
+
+.vision-start-btn:disabled,
+.vision-stop-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Fields */
+.vision-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.vision-field label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-general);
+}
+
+.vision-field select {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    color: var(--text-general);
+    background-color: var(--bg-input);
+    border: 1px solid var(--search-box-outline);
+    border-radius: 8px;
+    outline: none;
+    font: inherit;
+    font-size: 0.9rem;
     cursor: pointer;
 }
 
-.vision-feed-container
-.vision-camera-feed {
-    height: 310px;
-    display: grid;
-    place-content: center;
-    text-align: center;
+.vision-field select:focus {
+    border-color: var(--text-highlight);
 }
 
-.vision-select-container {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem
+.vision-field select:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
-.vision-select-container label {
-    font-size: 0.9rem;
-}
-
-.vision-select-container select {
-    padding: 0.7rem;
-    border: 1px solid var(--bg-outline);
-    border-radius: 12px;
+.vision-field option,
+.vision-field optgroup {
     background-color: var(--bg-body);
-    font: inherit;
-    font-size: 0.85rem;
     color: var(--text-general);
+}
+
+/* Error */
+.vision-error {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #dc3545;
+}
+
+@media (max-width: 600px) {
+    .vision-content-container {
+        padding: 1rem;
+    }
 }

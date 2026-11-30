@@ -21,7 +21,10 @@
 
 .content-window {
     flex-grow: 1;
-    height: auto;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .nav-drawer header {

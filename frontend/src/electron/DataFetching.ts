@@ -65,3 +65,28 @@ export async function registerUser(registerCredentials: RegisterCredentials) {
     return { success: false, data: error };
   }
 }
+
+
+export async function setDetectionSettings(
+  settings: { enabled: boolean; color: string }
+) {
+  try {
+    const response = await fetch("http://localhost:8000/gpio/detection", {
+      method: "POST",
+      body: JSON.stringify(settings),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (response.ok) {
+      return { success: true, data: await response.json() };
+    }
+
+    const error = await response.json();
+    return { success: false, data: error };
+  } catch (error) {
+    console.log(JSON.stringify(error));
+    return { success: false, data: error };
+  }
+}

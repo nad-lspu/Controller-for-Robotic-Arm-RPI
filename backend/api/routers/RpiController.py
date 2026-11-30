@@ -4,6 +4,7 @@ from ..database import get_db
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from ..rpi_gpio_module import set_servo_angle
+from threading import Lock
 import cv2
 import platform
 import asyncio
@@ -12,6 +13,83 @@ if platform.system() != 'Windows' and platform.system() != 'Darwin':
     from picamera2 import Picamera2 # type: ignore
 
 router = APIRouter(prefix='/gpio', tags=['gpio'])
+
+# Vision color detection settings
+detection_enabled = False
+selected_detection_color = 'red'
+
+_detection_lock = Lock()
+
+
+def get_detection_settings():
+    with _detection_lock:
+        return detection_enabled, selected_detection_color
+    
+
+def apply_color_detection(frame, color: str):
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+
+    color_ranges = {
+        'red': [
+            ((0, 100, 100), (10, 255, 255)),
+            ((160, 100, 100), (179, 255, 255)),
+        ],
+        'green': [
+            ((35, 80, 50), (85, 255, 255)),
+        ],
+        'blue': [
+            ((90, 80, 50), (130, 255, 255)),
+        ],
+        'yellow': [
+            ((20, 100, 100), (35, 255, 255)),
+        ],
+    }
+
+    if color not in color_ranges:
+        return frame
+
+    mask = None
+
+    for lower, upper in color_ranges[color]:
+        current_mask = cv2.inRange(hsv, lower, upper)
+
+        if mask is None:
+            mask = current_mask
+        else:
+            mask = cv2.bitwise_or(mask, current_mask)
+
+    contours, _ = cv2.findContours(
+        mask,
+        cv2.RETR_EXTERNAL,
+        cv2.CHAIN_APPROX_SIMPLE
+    )
+
+    for contour in contours:
+        if cv2.contourArea(contour) < 500:
+            continue
+
+        x, y, width, height = cv2.boundingRect(contour)
+
+        cv2.rectangle(
+            frame,
+            (x, y),
+            (x + width, y + height),
+            (0, 255, 0),
+            2
+        )
+
+        cv2.putText(
+            frame,
+            color.upper(),
+            (x, max(y - 10, 20)),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            (0, 255, 0),
+            2
+        )
+
+    return frame
+
 
 @router.get('/servo-angle', response_model=schemas.ServoAngleResponse)
 def get_servo_angles(db: Session = Depends(get_db)):
@@ -62,6 +140,35 @@ async def stream_camera(websocket: WebSocket):
         is_rpi= (platform.system() != 'Windows' and platform.system() != 'Darwin')
     )
 
+@router.post('/detection')
+def set_detection_settings(settings: dict):
+    global detection_enabled, selected_detection_color
+
+    enabled = settings.get('enabled')
+    color = settings.get('color', 'red')
+
+    if not isinstance(enabled, bool):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Invalid detection status.'
+        )
+
+    if color not in ['red', 'green', 'blue', 'yellow']:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Unsupported detection color.'
+        )
+
+    with _detection_lock:
+        detection_enabled = enabled
+        selected_detection_color = color
+
+        return {
+            'enabled': detection_enabled,
+            'color': selected_detection_color
+        }
+
+
 def update_servo_angles(db: Session, data: dict):
     channel = f'channel_{data['servo_channel']}'
     servo_angle_query = db.query(models.ServoAngles).filter(models.ServoAngles.id == 1)
@@ -84,6 +191,11 @@ async def capture_live_camera_feed(websocket: WebSocket, is_rpi: bool):
             while True:
                 frame_rgb = picam2.capture_array()
                 frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
+
+                enabled, color = get_detection_settings()
+
+                if enabled:
+                    frame_bgr = apply_color_detection(frame_bgr, color)
 
                 ret, buffer = cv2.imencode('.jpeg', frame_bgr)
 
@@ -125,6 +237,11 @@ async def capture_live_camera_feed(websocket: WebSocket, is_rpi: bool):
                 if not success:
                     await asyncio.sleep(0.1)
                     continue
+
+                enabled, color = get_detection_settings()
+
+                if enabled:
+                    frame = apply_color_detection(frame, color)
 
                 ret, buffer = cv2.imencode('.jpeg', frame)
 

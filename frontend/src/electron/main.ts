@@ -7,7 +7,12 @@ import {
   ipcWebcontentsSend,
   ipcMainOn,
 } from "./UtilityModules.js";
-import { signInUser, registerUser, getCurrentAngles } from "./DataFetching.js";
+import {
+  signInUser,
+  registerUser,
+  getCurrentAngles,
+  setDetectionSettings,
+} from "./DataFetching.js";
 import {
   startBackendServer,
   waitServerStart,
@@ -65,6 +70,11 @@ app.on("ready", async () => {
 
   ipcMainHandle("getCurrentAngles", () => {
     return getCurrentAngles();
+  });
+
+  ipcMainHandle("setDetectionSettings", (data) => {
+  if (data) return setDetectionSettings(data);
+  else console.error("Detection Settings Payload is Missing.");
   });
 
   ipcMainOn("setServoAngle", (_, data) => {

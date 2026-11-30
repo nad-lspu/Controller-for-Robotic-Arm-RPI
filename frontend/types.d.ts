@@ -15,6 +15,18 @@ type CurrentServoAngles = {
 };
 type CameraWebSocketResult = ArrayBuffer;
 
+type DetectionColor = "red" | "green" | "blue" | "yellow";
+
+type DetectionSettings = {
+  enabled: boolean;
+  color: DetectionColor;
+};
+
+type DetectionSettingsResult = {
+  success: boolean;
+  data: any;
+};
+
 type User = {
   access_token: string;
   token_type: string;
@@ -41,6 +53,7 @@ type EventPayloadMapping = {
   serverStart: ServerStart;
   setServoAngle: ServoAngle;
   getCurrentAngles: CurrentServoAngles | null;
+  setDetectionSettings: DetectionSettings;
   closeApplication: CloseApplication;
   signIn: SignInParams;
   register: RegisterCredentials;
@@ -59,6 +72,9 @@ interface Window {
       servo_channel: number | undefined,
     ) => void;
     getCurrentAngles: () => Promise<CurrentServoAngles | null>;
+    setDetectionSettings: (
+      settings: DetectionSettings,
+    ) => Promise<DetectionSettingsResult>;
     closeApplication: () => void;
     signIn: (signInParams: SignInParams) => Promise<AuthResult>;
     register: (registerCredentials: RegisterCredentials) => Promise<AuthResult>;

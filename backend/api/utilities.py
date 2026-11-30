@@ -4,37 +4,42 @@ from sqlalchemy.orm import Session
 from .auth_utils import hash
 from datetime import datetime, timezone
 
+
 def initial_servo_angle_setup():
     db: Session = SessionLocal()
     try:
-        servo_angles_query = db.query(models.ServoAngles).filter(models.ServoAngles.id == 1)
+        default_angles = {
+            'channel_0': 90,
+            'channel_1': 25,
+            'channel_2': 0,
+            'channel_3': 80,
+            'channel_4': 90,
+        }
+
+        servo_angles_query = db.query(models.ServoAngles).filter(
+            models.ServoAngles.id == 1
+        )
 
         if servo_angles_query.first():
-            servo_angles_query.update({
-                'channel_0': 90,
-                'channel_1': 90,
-                'channel_2': 90,
-                'channel_3': 90,
-                'channel_4': 90,
-            }, synchronize_session=False)
+            servo_angles_query.update(
+                default_angles,
+                synchronize_session=False
+            )
             db.commit()
             return
-        
+
         new_servo_angles = models.ServoAngles(
-            channel_0=90,
-            channel_1=90,
-            channel_2=90,
-            channel_3=90,
-            channel_4=90,
+            **default_angles,
             id=1,
         )
 
         db.add(new_servo_angles)
         db.commit()
         print('Initial Servo Angle Setup Complete')
-    
+
     finally:
         db.close()
+
 
 def initial_super_admin_setup():
     db: Session = SessionLocal()

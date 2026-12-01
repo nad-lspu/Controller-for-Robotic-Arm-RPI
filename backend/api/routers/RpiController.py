@@ -14,8 +14,9 @@ if platform.system() != 'Windows' and platform.system() != 'Darwin':
 
 router = APIRouter(prefix='/gpio', tags=['gpio'])
 
-# Vision color detection settings
+# Vision detection settings
 detection_enabled = False
+selected_detection_model = 'color'
 selected_detection_color = 'red'
 
 _detection_lock = Lock()
@@ -23,7 +24,11 @@ _detection_lock = Lock()
 
 def get_detection_settings():
     with _detection_lock:
-        return detection_enabled, selected_detection_color
+        return (
+            detection_enabled,
+            selected_detection_model,
+            selected_detection_color
+        )
     
 
 def apply_color_detection(frame, color: str):
@@ -42,6 +47,15 @@ def apply_color_detection(frame, color: str):
         ],
         'yellow': [
             ((20, 100, 100), (35, 255, 255)),
+        ],
+        'orange': [
+            ((11, 100, 100), (19, 255, 255)),
+        ],
+        'purple': [
+            ((131, 80, 50), (149, 255, 255)),
+        ],
+        'pink': [
+            ((150, 60, 80), (179, 255, 255)),
         ],
     }
 
@@ -81,6 +95,75 @@ def apply_color_detection(frame, color: str):
         cv2.putText(
             frame,
             color.upper(),
+            (x, max(y - 10, 20)),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.6,
+            (0, 255, 0),
+            2
+        )
+
+    return frame
+
+
+def apply_shape_detection(frame):
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+
+    edges = cv2.Canny(blurred, 50, 150)
+
+    contours, _ = cv2.findContours(
+        edges,
+        cv2.RETR_EXTERNAL,
+        cv2.CHAIN_APPROX_SIMPLE
+    )
+
+    for contour in contours:
+        area = cv2.contourArea(contour)
+
+        if area < 500:
+            continue
+
+        perimeter = cv2.arcLength(contour, True)
+
+        approx = cv2.approxPolyDP(
+            contour,
+            0.02 * perimeter,
+            True
+        )
+
+        vertices = len(approx)
+
+        if vertices == 3:
+            shape = 'TRIANGLE'
+
+        elif vertices == 4:
+            x, y, width, height = cv2.boundingRect(approx)
+            aspect_ratio = width / float(height)
+
+            if 0.90 <= aspect_ratio <= 1.10:
+                shape = 'SQUARE'
+            else:
+                shape = 'RECTANGLE'
+
+        else:
+            circularity = (
+                4 * 3.14159 * area / (perimeter * perimeter)
+                if perimeter > 0 else 0
+            )
+
+            if circularity >= 0.75:
+                shape = 'CIRCLE'
+            else:
+                continue
+
+        x, y, width, height = cv2.boundingRect(approx)
+
+        cv2.drawContours(frame, [approx], -1, (0, 255, 0), 2)
+
+        cv2.putText(
+            frame,
+            shape,
             (x, max(y - 10, 20)),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.6,
@@ -142,9 +225,10 @@ async def stream_camera(websocket: WebSocket):
 
 @router.post('/detection')
 def set_detection_settings(settings: dict):
-    global detection_enabled, selected_detection_color
+    global detection_enabled, selected_detection_model, selected_detection_color
 
     enabled = settings.get('enabled')
+    model = settings.get('model', 'color')
     color = settings.get('color', 'red')
 
     if not isinstance(enabled, bool):
@@ -153,7 +237,21 @@ def set_detection_settings(settings: dict):
             detail='Invalid detection status.'
         )
 
-    if color not in ['red', 'green', 'blue', 'yellow']:
+    if model not in ['color', 'shape']:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Unsupported detection model.'
+        )
+
+    if model == 'color' and color not in [
+        'red',
+        'green',
+        'blue',
+        'yellow',
+        'orange',
+        'purple',
+        'pink',
+    ]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail='Unsupported detection color.'
@@ -161,10 +259,14 @@ def set_detection_settings(settings: dict):
 
     with _detection_lock:
         detection_enabled = enabled
-        selected_detection_color = color
+        selected_detection_model = model
+
+        if model == 'color':
+            selected_detection_color = color
 
         return {
             'enabled': detection_enabled,
+            'model': selected_detection_model,
             'color': selected_detection_color
         }
 
@@ -192,10 +294,13 @@ async def capture_live_camera_feed(websocket: WebSocket, is_rpi: bool):
                 frame_rgb = picam2.capture_array()
                 frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
 
-                enabled, color = get_detection_settings()
+                enabled, model, color = get_detection_settings()
 
                 if enabled:
-                    frame_bgr = apply_color_detection(frame_bgr, color)
+                    if model == 'color':
+                        frame_bgr = apply_color_detection(frame_bgr, color)
+                    elif model == 'shape':
+                        frame_bgr = apply_shape_detection(frame_bgr)
 
                 ret, buffer = cv2.imencode('.jpeg', frame_bgr)
 
@@ -238,10 +343,13 @@ async def capture_live_camera_feed(websocket: WebSocket, is_rpi: bool):
                     await asyncio.sleep(0.1)
                     continue
 
-                enabled, color = get_detection_settings()
+                enabled, model, color = get_detection_settings()
 
                 if enabled:
-                    frame = apply_color_detection(frame, color)
+                    if model == 'color':
+                        frame = apply_color_detection(frame, color)
+                    elif model == 'shape':
+                        frame = apply_shape_detection(frame)
 
                 ret, buffer = cv2.imencode('.jpeg', frame)
 

@@ -15,19 +15,15 @@ export function getPreloadPath() {
 }
 
 export function getBackendPath() {
-    return path.join(
-        app.getAppPath(),
-        isDev() ? '..' : '../..',
-        'backend'
-    );
+    if (isDev()) {
+        return path.join(app.getAppPath(), '..', 'backend');
+    }
+
+    return path.join(process.resourcesPath, 'backend');
 }
 
 export function getUIPath() {
-    return path.join(
-        app.getAppPath(),
-        isDev() ? '..' : '../..',
-        'dist-react/index.html'
-    );
+    return path.join(app.getAppPath(), 'dist-react', 'index.html');
 }
 
 export function ipcMainHandle<Key extends keyof EventPayloadMapping>(

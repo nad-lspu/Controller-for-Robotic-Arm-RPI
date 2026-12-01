@@ -222,3 +222,52 @@
         padding: 1rem;
     }
 }
+
+/* Supported shapes (shown in shape mode) */
+.vision-shapes {
+    grid-column: 1 / -1; /* span both columns */
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--bg-outline);
+}
+
+.vision-shapes-title {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-general);
+}
+
+.vision-shapes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vision-shape-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-general);
+    background-color: var(--bg-input);
+    border: 1px solid var(--search-box-outline);
+    border-radius: 999px;
+}
+
+.vision-shape-chip svg {
+    color: var(--text-highlight);
+    flex-shrink: 0;
+}
+
+.vision-shapes-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-input-hint);
+}

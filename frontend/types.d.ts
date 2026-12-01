@@ -15,10 +15,20 @@ type CurrentServoAngles = {
 };
 type CameraWebSocketResult = ArrayBuffer;
 
-type DetectionColor = "red" | "green" | "blue" | "yellow";
+type DetectionColor =
+  | "red"
+  | "green"
+  | "blue"
+  | "yellow"
+  | "orange"
+  | "purple"
+  | "pink";
+
+type DetectionModel = "color" | "shape";
 
 type DetectionSettings = {
   enabled: boolean;
+  model: DetectionModel;
   color: DetectionColor;
 };
 

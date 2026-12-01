@@ -68,7 +68,11 @@ export async function registerUser(registerCredentials: RegisterCredentials) {
 
 
 export async function setDetectionSettings(
-  settings: { enabled: boolean; color: string }
+  settings: {
+    enabled: boolean;
+    model: DetectionModel;
+    color: DetectionColor;
+  }
 ) {
   try {
     const response = await fetch("http://localhost:8000/gpio/detection", {

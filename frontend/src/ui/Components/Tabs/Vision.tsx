@@ -3,10 +3,18 @@ import DashboardHeader from "../DashboardHeader";
 import { useCamera } from "../../Context/CameraContext";
 import "./Vision.css";
 
+const SUPPORTED_SHAPES = [
+  { name: "Circle", icon: <circle cx="12" cy="12" r="8" /> },
+  { name: "Triangle", icon: <polygon points="12,4 21,20 3,20" /> },
+  { name: "Square", icon: <rect x="5" y="5" width="14" height="14" /> },
+  { name: "Rectangle", icon: <rect x="3" y="7" width="18" height="10" /> },
+];
+
 const Vision = () => {
   const { cameraFeedUrl, isCameraConnected, connectCamera } = useCamera();
 
   const [selectedColor, setSelectedColor] = useState<DetectionColor>("red");
+  const [selectedModel, setSelectedModel] = useState<DetectionModel>("color");
   const [detectionEnabled, setDetectionEnabled] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -16,6 +24,7 @@ const Vision = () => {
   // One shared request path for start / stop / color change
   const applyDetection = async (
     enabled: boolean,
+    model: DetectionModel,
     color: DetectionColor,
     failureMessage: string
   ) => {
@@ -27,11 +36,13 @@ const Vision = () => {
     try {
       const result = await window.electron.setDetectionSettings({
         enabled,
+        model,
         color,
       });
 
       if (result.success) {
         setDetectionEnabled(enabled);
+        setSelectedModel(model);
         setSelectedColor(color);
       } else {
         setErrorMessage(result.data?.detail || failureMessage);
@@ -46,11 +57,22 @@ const Vision = () => {
 
   const handleStartDetection = () => {
     if (!canStart) return;
-    applyDetection(true, selectedColor, "Failed to start detection.");
+
+      applyDetection(
+        true,
+        selectedModel,
+        selectedColor,
+        "Failed to start detection."
+      );
   };
 
   const handleStopDetection = () =>
-    applyDetection(false, selectedColor, "Failed to stop detection.");
+    applyDetection(
+      false,
+      selectedModel,
+      selectedColor,
+      "Failed to stop detection."
+    );
 
   const handleColorChange = (color: DetectionColor) => {
     setErrorMessage(null);
@@ -61,7 +83,12 @@ const Vision = () => {
       return;
     }
 
-    applyDetection(true, color, "Failed to change detection color.");
+    applyDetection(
+      true,
+      selectedModel,
+      color,
+      "Failed to change detection color."
+    );
   };
 
   return (
@@ -137,16 +164,28 @@ const Vision = () => {
             <select
                 name="detection-model"
                 id="detection-model"
-                defaultValue="color"
+                value={selectedModel}
+                disabled={isLoading}
+                onChange={(event) => {
+                    const model = event.target.value as DetectionModel;
+                    setErrorMessage(null);
+
+                    if (!detectionEnabled) {
+                        setSelectedModel(model);
+                        return;
+                    }
+
+                    applyDetection(
+                        true,
+                        model,
+                        selectedColor,
+                        "Failed to change detection model."
+                    );
+                }}
             >
                 <optgroup label="Select a Model">
-                <option value="color">Color Detection</option>
-                <option value="shape" disabled>
-                    Shape Detection (Coming Soon)
-                </option>
-                <option value="custom" disabled>
-                    Custom Model (Coming Soon)
-                </option>
+                    <option value="color">Color Detection</option>
+                    <option value="shape">Shape Detection</option>
                 </optgroup>
             </select>
             </div>
@@ -157,7 +196,7 @@ const Vision = () => {
                 name="detection-color"
                 id="detection-color"
                 value={selectedColor}
-                disabled={isLoading}
+                disabled={isLoading || selectedModel === "shape"}
                 onChange={(event) =>
                 handleColorChange(event.target.value as DetectionColor)
                 }
@@ -166,8 +205,42 @@ const Vision = () => {
                 <option value="green">Green</option>
                 <option value="blue">Blue</option>
                 <option value="yellow">Yellow</option>
+                <option value="orange">Orange</option>
+                <option value="purple">Purple</option>
+                <option value="pink">Pink</option>
             </select>
             </div>
+
+            {selectedModel === "shape" && (
+              <div className="vision-shapes">
+                <span className="vision-shapes-title">Detectable shapes</span>
+
+                <ul className="vision-shapes-list">
+                  {SUPPORTED_SHAPES.map(({ name, icon }) => (
+                    <li key={name} className="vision-shape-chip">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        {icon}
+                      </svg>
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="vision-shapes-hint">
+                  The color filter isn't used in shape mode.
+                </p>
+              </div>
+            )}
+
         </section>
         </div>
       </section>

@@ -22,6 +22,35 @@ export function getBackendPath() {
     return path.join(process.resourcesPath, 'backend');
 }
 
+
+export function getDatabasePath() {
+    return path.join(
+        app.getPath('userData'),
+        'database',
+        'rpi-robot-database.db'
+    );
+}
+
+export function getInitialDatabasePath() {
+    if (isDev()) {
+        return path.join(
+            app.getAppPath(),
+            '..',
+            'backend',
+            'database',
+            'rpi-robot-database.db'
+        );
+    }
+
+    return path.join(
+        process.resourcesPath,
+        'backend',
+        'database',
+        'rpi-robot-database.db'
+    );
+}
+
+
 export function getUIPath() {
     return path.join(app.getAppPath(), 'dist-react', 'index.html');
 }
@@ -58,14 +87,28 @@ export function ipcMainOn<Key extends keyof EventPayloadMapping>(
     });
 }
 
+
 function validateSenderFrame(senderFrame: Electron.WebFrameMain | null) {
     if (!senderFrame) {
         throw new Error('Access Denied. No Sender Frame Detected');
     }
+
     if (isDev() && new URL(senderFrame.url).host === 'localhost:5123') {
-        return
+        return;
     }
-    if (senderFrame.url !== pathToFileURL(getUIPath()).toString()) {
+
+    const actualUrl = new URL(senderFrame.url);
+    const expectedUrl = new URL(pathToFileURL(getUIPath()).toString());
+
+    console.log("ACTUAL RENDERER URL:", actualUrl.href);
+    console.log("EXPECTED RENDERER URL:", expectedUrl.href);
+
+    const isTrustedRenderer =
+        actualUrl.protocol === 'file:' &&
+        actualUrl.pathname === expectedUrl.pathname &&
+        actualUrl.search === '';
+
+    if (!isTrustedRenderer) {
         throw new Error('Malicious Event');
     }
 }

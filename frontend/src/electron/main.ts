@@ -3,6 +3,8 @@ import path from "path";
 import {
   isDev,
   getPreloadPath,
+  getDatabasePath,
+  getInitialDatabasePath,
   ipcMainHandle,
   ipcWebcontentsSend,
   ipcMainOn,
@@ -18,12 +20,31 @@ import {
   waitServerStart,
   stopBackendServer,
 } from "./FastAPIStarter.js";
+import fs from "fs";
 
 const BACKEND_CONNECTION_RETRIES = 10;
 const BACKEND_CONNECTION_INTERVAL_MS = 5000;
 let wsServo: WebSocket | null = null;
 let wsCamera: WebSocket | null = null;
 let serverStartStatus: boolean | null = null;
+
+function initializeDatabase() {
+  if (isDev()) {
+    return;
+  }
+
+  const databasePath = getDatabasePath();
+  const initialDatabasePath = getInitialDatabasePath();
+
+  if (!fs.existsSync(databasePath)) {
+    fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+    fs.copyFileSync(initialDatabasePath, databasePath);
+
+    console.log("Initial database copied successfully.");
+  } else {
+    console.log("Existing user database found. Keeping it.");
+  }
+}
 
 app.on("ready", async () => {
   const mainWindow = new BrowserWindow({
@@ -179,6 +200,8 @@ app.on("ready", async () => {
     );
   });
 
+
+  initializeDatabase();
 
   startBackendServer();
   const connected = await waitServerStart(

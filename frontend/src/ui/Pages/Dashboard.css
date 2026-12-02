@@ -150,7 +150,7 @@
 
 /* CUSTOM SCROLLBAR */
 .content-window::-webkit-scrollbar {
-    width: 22px;
+    width: 30px;
 }
 
 .content-window::-webkit-scrollbar-track {

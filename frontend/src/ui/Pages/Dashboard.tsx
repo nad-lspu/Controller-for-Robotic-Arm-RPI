@@ -4,6 +4,7 @@ import { NavDrawerMenu } from "../Components/NavDrawer";
 import Icons from "../Utilities/Icons";
 import Home from "./Home";
 import ControlCenter from "./ControlCenter";
+import Activities from "./Activities";
 import "./Dashboard.css";
 
 const Dashboard = () => {
@@ -91,7 +92,9 @@ const Dashboard = () => {
 
             {activePage === "Control Center" && <ControlCenter />}
 
-            {activePage === "Activities" && <h2>Activities</h2>}
+            {activePage === "Activities" && (
+              <Activities onNavigate={() => setActivePage("Control Center")} />
+            )}
           </div>
         </section>
       </main>

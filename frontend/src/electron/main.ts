@@ -23,9 +23,12 @@ const BACKEND_CONNECTION_RETRIES = 10;
 const BACKEND_CONNECTION_INTERVAL_MS = 5000;
 let wsServo: WebSocket | null = null;
 let wsCamera: WebSocket | null = null;
+let serverStartStatus: boolean | null = null;
 
 app.on("ready", async () => {
   const mainWindow = new BrowserWindow({
+    title: "TRACE - Robot Arm Controller",
+    frame: false,
     webPreferences: {
       preload: getPreloadPath(),
     },
@@ -50,6 +53,24 @@ app.on("ready", async () => {
     mainWindow.loadFile(path.join(app.getAppPath(), "dist-react/index.html"));
 
   ipcMainHandle("closeApplication", () => app.quit());
+  ipcMainHandle("minimizeWindow", () => {
+    mainWindow.minimize();
+  });
+
+  ipcMainHandle("toggleMaximizeWindow", () => {
+    if (mainWindow.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow.maximize();
+    }
+  });
+
+  ipcMainHandle("isWindowMaximized", () => {
+    return mainWindow.isMaximized();
+  });
+  ipcMainHandle("getServerStartStatus", () => {
+    return serverStartStatus;
+  });
 
   ipcMainHandle("signIn", (data) => {
     if (data) return signInUser(data);
@@ -86,15 +107,57 @@ app.on("ready", async () => {
     wsServo = null;
   });
 
+
   ipcMainHandle("connectCameraWS", () => {
-    wsCamera = new WebSocket("ws://localhost:8000/gpio/cam");
-    wsCamera.onopen = () => console.log("Camera WebSocket Connected!");
-    wsCamera.onclose = () => console.log("Camera WebSocket Disconnected!");
-    wsCamera.onerror = (error) =>
-      console.log("Error on Camera Websocket:", error);
-    wsCamera.onmessage = async (event) => {
+    if (
+      wsCamera &&
+      (wsCamera.readyState === WebSocket.CONNECTING ||
+        wsCamera.readyState === WebSocket.OPEN)
+    ) {
+      return;
+    }
+
+    const cameraSocket = new WebSocket("ws://localhost:8000/gpio/cam");
+    wsCamera = cameraSocket;
+
+    const sendCameraStatus = (status: CameraConnectionStatus) => {
+      ipcWebcontentsSend(
+        "cameraConnectionStatus",
+        status,
+        mainWindow.webContents,
+      );
+    };
+
+    sendCameraStatus("connecting");
+
+    cameraSocket.onopen = () => {
+      if (wsCamera !== cameraSocket) return;
+
+      console.log("Camera WebSocket Connected!");
+      sendCameraStatus("connected");
+    };
+
+    cameraSocket.onclose = () => {
+      if (wsCamera !== cameraSocket) return;
+
+      console.log("Camera WebSocket Disconnected!");
+      wsCamera = null;
+      sendCameraStatus("disconnected");
+    };
+
+    cameraSocket.onerror = (error) => {
+      if (wsCamera !== cameraSocket) return;
+
+      console.log("Error on Camera WebSocket:", error);
+      sendCameraStatus("error");
+    };
+
+    cameraSocket.onmessage = async (event) => {
+      if (wsCamera !== cameraSocket) return;
+
       const imageBlob = event.data as Blob;
       const imageArrayBuffer = await imageBlob.arrayBuffer();
+
       ipcWebcontentsSend(
         "receiveCameraWSData",
         imageArrayBuffer,
@@ -104,9 +167,18 @@ app.on("ready", async () => {
   });
 
   ipcMainHandle("closeCameraWS", () => {
-    wsCamera?.close();
+    const cameraSocket = wsCamera;
     wsCamera = null;
+
+    cameraSocket?.close();
+
+    ipcWebcontentsSend(
+      "cameraConnectionStatus",
+      "disconnected",
+      mainWindow.webContents,
+    );
   });
+
 
   startBackendServer();
   const connected = await waitServerStart(
@@ -114,11 +186,9 @@ app.on("ready", async () => {
     BACKEND_CONNECTION_INTERVAL_MS,
   );
 
-  if (connected) {
-    ipcWebcontentsSend("serverStart", true, mainWindow.webContents);
-  } else {
-    ipcWebcontentsSend("serverStart", false, mainWindow.webContents);
-  }
+  serverStartStatus = connected;
+
+  ipcWebcontentsSend("serverStart", connected, mainWindow.webContents);
 });
 
 app.on("quit", () => {

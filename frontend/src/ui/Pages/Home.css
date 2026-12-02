@@ -1,0 +1,438 @@
+.home-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* WELCOME BANNER */
+.home-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(120deg, var(--bg-heading), var(--bg-body));
+    border: 1px solid var(--bg-outline);
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+}
+
+.home-welcome-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.home-eyebrow {
+    color: var(--text-highlight);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12rem;
+}
+
+.home-welcome h2 {
+    margin: 0;
+    color: var(--text-heading);
+    font-size: 1.8rem;
+    text-shadow: var(--text-shadow);
+}
+
+.home-welcome p,
+.home-feature-card p,
+.home-getting-started p,
+.home-step p {
+    color: var(--text-general);
+    line-height: 1.6;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.home-logo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 90px;
+    background: var(--bg-body-dim);
+    border: 1px solid var(--bg-outline);
+    border-radius: 50%;
+    box-shadow: 0 0 24px color-mix(in srgb, var(--text-highlight) 25%, transparent);
+}
+
+.home-logo svg {
+    width: 3.5rem;
+    height: 3.5rem;
+    color: var(--text-highlight);
+}
+
+/* FEATURE PANELS */
+.home-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-feature-card {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.15rem;
+    background: var(--bg-body);
+    border: 1px solid var(--bg-outline);
+    border-radius: 10px;
+}
+
+.home-feature-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: var(--text-highlight);
+    background: var(--bg-heading);
+    border-radius: 9px;
+    font-size: 1.4rem;
+}
+
+.home-feature-icon svg {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.home-feature-card h3 {
+    color: var(--text-heading);
+    font-size: 1rem;
+    margin: 0 0 0.4rem;
+}
+
+/* HOW IT WORKS */
+.home-steps {
+    padding: 1.15rem;
+    background: var(--bg-body);
+    border: 1px solid var(--bg-outline);
+    border-radius: 10px;
+}
+
+.home-steps h3 {
+    color: var(--text-heading);
+    font-size: 1rem;
+    margin: 0 0 0.9rem;
+}
+
+.home-steps-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-step {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.home-step-number {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-heading);
+    color: var(--text-highlight);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.home-step strong {
+    color: var(--text-heading);
+    font-size: 0.9rem;
+}
+
+.home-step p {
+    margin-top: 0.15rem;
+}
+
+/* GETTING STARTED */
+.home-getting-started {
+    padding: 1rem 1.15rem;
+    background: var(--bg-body);
+    border-left: 3px solid var(--primary-button);
+    border-radius: 6px;
+}
+
+.home-getting-started h3 {
+    color: var(--text-heading);
+    font-size: 1rem;
+    margin: 0 0 0.4rem;
+}
+
+.home-getting-started strong {
+    color: var(--text-highlight);
+    font-weight: 600;
+}
+
+/* RESPONSIVE LAYOUT */
+@media (max-width: 850px) {
+    .home-steps-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .home-welcome {
+        padding: 1.25rem;
+    }
+
+    .home-welcome h2 {
+        font-size: 1.5rem;
+    }
+
+    .home-logo {
+        width: 65px;
+        height: 65px;
+    }
+
+    .home-logo svg {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .home-features {
+        grid-template-columns: 1fr;
+    }
+
+    .home-logo {
+        display: none;
+    }
+}
+
+
+/* DESCRIPTION TYPOGRAPHY */
+
+/* Welcome description */
+.home-welcome-text p {
+    max-width: 620px;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    letter-spacing: 0.01em;
+}
+
+/* Feature descriptions */
+.home-feature-card p {
+    margin-top: 0.35rem;
+    padding-left: 0.7rem;
+    border-left: 2px solid var(--text-highlight);
+    font-size: 0.84rem;
+    line-height: 1.75;
+    color: var(--text-general);
+}
+
+/* Learning step descriptions */
+.home-step p {
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: var(--text-input-hint);
+}
+
+/* Getting started description */
+.home-getting-started p {
+    font-size: 0.87rem;
+    line-height: 1.8;
+    max-width: 850px;
+}
+
+/* Better heading-to-description spacing */
+.home-feature-card h3 {
+    letter-spacing: 0.01em;
+}
+
+.home-step strong {
+    letter-spacing: 0.02em;
+}
+
+
+/* FEATURE CARD POLISH */
+.home-feature-card {
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease,
+                transform 0.2s ease;
+}
+
+.home-feature-card:hover {
+    border-color: var(--text-highlight);
+    box-shadow: var(--shadow-light);
+    transform: translateY(-2px);
+}
+
+.home-feature-icon {
+    position: relative;
+    box-shadow: 0 0 16px color-mix(
+        in srgb,
+        var(--text-highlight) 15%,
+        transparent
+    );
+    transition: transform 0.2s ease;
+}
+
+.home-feature-card:hover .home-feature-icon {
+    transform: scale(1.06);
+}
+
+/* LEARNING STEP POLISH */
+.home-steps-list {
+    position: relative;
+}
+
+.home-step {
+    position: relative;
+    z-index: 1;
+}
+
+.home-step-number {
+    border: 1px solid var(--text-highlight);
+    box-shadow: 0 0 10px color-mix(
+        in srgb,
+        var(--text-highlight) 15%,
+        transparent
+    );
+}
+
+/* CONNECTING LINE BETWEEN STEPS */
+@media (min-width: 851px) {
+    .home-steps-list {
+        column-gap: 1.5rem;
+    }
+
+    .home-step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 13px;
+        left: 38px;
+        width: calc(100% - 20px);
+        height: 1px;
+        background: var(--bg-outline);
+        z-index: -1;
+        pointer-events: none;
+    }
+}
+
+/* GETTING STARTED POLISH */
+.home-getting-started {
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.home-getting-started:hover {
+    border-left-color: var(--text-highlight);
+}
+
+/* ACCESSIBILITY: REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+    .home-feature-card,
+    .home-feature-icon,
+    .home-getting-started {
+        transition: none;
+    }
+
+    .home-feature-card:hover {
+        transform: none;
+    }
+}
+
+
+/* GETTING STARTED ACTION LAYOUT */
+.home-getting-started {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.home-getting-started-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* CONTROL CENTER NAVIGATION BUTTON */
+.home-action-button {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 42px;
+    padding: 0.65rem 1rem;
+    color: #ffffff;
+    background: var(--primary-button);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.home-action-button:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-light);
+}
+
+.home-action-button:active {
+    transform: translateY(0);
+}
+
+.home-action-button:focus-visible {
+    outline: 2px solid var(--text-highlight);
+    outline-offset: 3px;
+}
+
+.home-action-button span {
+    font-size: 1.1rem;
+    transition: transform 0.2s ease;
+}
+
+.home-action-button:hover span {
+    transform: translateX(3px);
+}
+
+/* SMALL SCREEN ADJUSTMENT */
+@media (max-width: 600px) {
+    .home-getting-started {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .home-action-button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-action-button,
+    .home-action-button span {
+        transition: none;
+    }
+
+    .home-action-button:hover {
+        transform: none;
+    }
+}

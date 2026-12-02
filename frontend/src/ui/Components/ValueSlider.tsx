@@ -1,5 +1,9 @@
-import Icons from "../Utilities/Icons";
-import { useState, type ChangeEvent, type CSSProperties } from "react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+} from "react";
 import "./ValueSlider.css";
 
 interface ValueSliderProps {
@@ -18,24 +22,29 @@ const ValueSlider = ({
   startValue,
 }: ValueSliderProps) => {
   const [angle, setAngle] = useState<number>(startValue);
-  const colorStyle = { "--custom-slider-color": color } as CSSProperties;
+
+  const colorStyle = {
+    "--custom-slider-color": color,
+  } as CSSProperties;
+
+  useEffect(() => {
+    setAngle(startValue);
+  }, [startValue]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const angle: number = Number(event.target.value);
-    setAngle(angle);
-    onChange(angle, channel);
+    const newAngle = Number(event.target.value);
+
+    setAngle(newAngle);
+    onChange(newAngle, channel);
   }
 
   return (
     <section className="value-slider-container">
       <section className="reload-angle-section">
         <div className="reload-title-container">
-          <div>
-            <button style={colorStyle}></button>
-            <Icons.Reload className="reload-button-icon" style={colorStyle} />
-          </div>
           <p>{title}</p>
         </div>
+
         <div className="angle-indicator">
           <div className="angle-bg" style={colorStyle}></div>
           <p className="angle-text" style={colorStyle}>
@@ -43,6 +52,7 @@ const ValueSlider = ({
           </p>
         </div>
       </section>
+
       <input
         type="range"
         className="range-slider"
@@ -52,6 +62,7 @@ const ValueSlider = ({
         style={colorStyle}
         value={angle}
       />
+
       <div className="range-slider-label">
         <p>0&deg;</p>
         <p>180&deg;</p>

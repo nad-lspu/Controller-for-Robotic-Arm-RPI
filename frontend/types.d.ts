@@ -15,6 +15,13 @@ type CurrentServoAngles = {
 };
 type CameraWebSocketResult = ArrayBuffer;
 
+type CameraConnectionStatus =
+  | "connecting"
+  | "connected"
+  | "disconnected"
+  | "error";
+
+
 type DetectionColor =
   | "red"
   | "green"
@@ -61,10 +68,14 @@ type RegisterCredentials = {
 type EventPayloadMapping = {
   toggleLED: ToggleLED;
   serverStart: ServerStart;
+  getServerStartStatus: void;
   setServoAngle: ServoAngle;
   getCurrentAngles: CurrentServoAngles | null;
   setDetectionSettings: DetectionSettings;
   closeApplication: CloseApplication;
+  minimizeWindow: void;
+  toggleMaximizeWindow: void;
+  isWindowMaximized: void;
   signIn: SignInParams;
   register: RegisterCredentials;
   connectServoWS: ServoWebSocketResult;
@@ -72,11 +83,13 @@ type EventPayloadMapping = {
   connectCameraWS: CameraWebSocketResult;
   receiveCameraWSData: ArrayBuffer;
   closeCameraWS: void;
+  cameraConnectionStatus: CameraConnectionStatus;
 };
 
 interface Window {
   electron: {
-    serverStartListener: (callback: (connected: boolean) => void) => void;
+    serverStartListener: (callback: (connected: boolean) => void) => () => void;
+    getServerStartStatus: () => Promise<boolean | null>;
     setServoAngle: (
       angle: number | undefined,
       servo_channel: number | undefined,
@@ -86,11 +99,17 @@ interface Window {
       settings: DetectionSettings,
     ) => Promise<DetectionSettingsResult>;
     closeApplication: () => void;
+    minimizeWindow: () => Promise<void>;
+    toggleMaximizeWindow: () => Promise<void>;
+    isWindowMaximized: () => Promise<boolean>;
     signIn: (signInParams: SignInParams) => Promise<AuthResult>;
     register: (registerCredentials: RegisterCredentials) => Promise<AuthResult>;
     connectServoWS: () => Promise<ServoWebSocketResult>;
     closeServoWS: () => void;
     connectCameraWS: (callback: (imageBuffer: Blob) => void) => () => void;
     closeCameraWS: () => void;
+    cameraConnectionStatusListener: (
+      callback: (status: CameraConnectionStatus) => void
+    ) => () => void;
   };
 }

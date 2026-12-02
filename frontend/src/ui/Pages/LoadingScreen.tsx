@@ -1,30 +1,49 @@
-import { useState, useEffect, useContext } from "react";
-import AuthContext from "../Context/AuthContext";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Icons from "../Utilities/Icons";
 import "./Auth.css";
 
 const LoadingScreen = () => {
   const [loading, setLoading] = useState<boolean>(true);
-  const authContext = useContext(AuthContext);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = window.electron.serverStartListener((connected) => {
-      if (authContext.isAuthenticated) {
-        navigate("/dashboard");
-        return;
-      }
+    let active = true;
+    let handled = false;
 
-      setLoading(connected);
+    const handleStatus = (connected: boolean) => {
+      if (!active || handled) return;
+
+      handled = true;
       console.log(`Server Connected: ${connected}`);
 
       if (connected) {
-        navigate("/auth");
+        navigate("/dashboard");
+      } else {
+        setLoading(false);
       }
-    });
-    return unsubscribe;
-  }, []);
+    };
+
+    // Subscribe first so we cannot miss the startup event.
+    const unsubscribe = window.electron.serverStartListener(handleStatus);
+
+    // Then check whether startup has already completed.
+    window.electron
+      .getServerStartStatus()
+      .then((status) => {
+        if (status !== null) {
+          handleStatus(status);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to retrieve backend startup status:", error);
+      });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [navigate]);
 
   return loading ? (
     <main className="loading-container">

@@ -1,132 +1,103 @@
-import { CameraProvider } from '../Context/CameraContext';
-import Icons from '../Utilities/Icons';
-import { NavDrawerMenu } from '../Components/NavDrawer';
-import { useState, useContext, useRef, useReducer, type JSX } from 'react';
-import useOutsideAlerter from '../Utilities/OutsideAlerter';
-import AuthContext from '../Context/AuthContext';
-import Activities from '../Components/Tabs/Activities';
-import Controller from '../Components/Tabs/Controller';
-import Settings from '../Components/Tabs/Settings';
-import Vision from '../Components/Tabs/Vision';
-import DashboardTab from '../Components/Tabs/Dashboard';
-import './Dashboard.css'
-import clsx from 'clsx';
-
-interface LogOutState {
-  showLogOutButton: boolean,
-  showLogOutPrompt: boolean,
-}
-
-interface LogOutAction {
-  button?: boolean | undefined,
-  prompt?: boolean | undefined
-}
-
-function logOutReducer(state: LogOutState, action: LogOutAction) {
-  const  { button, prompt } = action;
-  return { 
-    showLogOutButton: button !== undefined ? button : state.showLogOutButton,
-    showLogOutPrompt: prompt !== undefined ? prompt : state.showLogOutPrompt,
-  }
-}
+import { useEffect, useState } from "react";
+import { CameraProvider } from "../Context/CameraContext";
+import { NavDrawerMenu } from "../Components/NavDrawer";
+import Icons from "../Utilities/Icons";
+import Home from "./Home";
+import ControlCenter from "./ControlCenter";
+import "./Dashboard.css";
 
 const Dashboard = () => {
+  const [activePage, setActivePage] = useState("Home");
 
-  const [activeTab, setActiveTab] = useState<JSX.Element>(<DashboardTab />);
-  const [logOut, setLogOut] = useReducer(logOutReducer, {
-    showLogOutButton: false,
-    showLogOutPrompt: false,
-  });
-  const authContext = useContext(AuthContext);
-  const logOutButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [isMaximized, setIsMaximized] = useState(false);
 
-  useOutsideAlerter(logOutButtonRef, () => {
-    if (logOut.showLogOutButton && !logOut.showLogOutPrompt) {
-      console.log('Outside Alerter Triggered!');
-      setLogOut({button: false});
-    }
-  });
+  useEffect(() => {
+    window.electron.isWindowMaximized().then(setIsMaximized);
+  }, []);
+
+  const handleToggleMaximize = async () => {
+    await window.electron.toggleMaximizeWindow();
+    const maximized = await window.electron.isWindowMaximized();
+    setIsMaximized(maximized);
+  };
+
+  const navigationItems = [
+    { icon: Icons.Dashboard, title: "Home" },
+    { icon: Icons.Controller, title: "Control Center" },
+    { icon: Icons.Activities, title: "Activities" },
+  ];
 
   return (
     <CameraProvider>
-      <main className='dashboard-container'>
-        <section className='nav-drawer'>
+      <div className="app-shell">
+        <header className="custom-titlebar">
+          <div className="titlebar-brand">
+            <Icons.AppLogo className="titlebar-logo" />
+            <span>TRACE</span>
+            <span className="titlebar-subtitle">Robot Arm Controller</span>
+          </div>
+
+          <div className="titlebar-controls">
+            <button
+              className="titlebar-button"
+              onClick={() => window.electron.minimizeWindow()}
+              aria-label="Minimize window"
+              title="Minimize"
+            >
+              −
+            </button>
+
+            <button
+              className="titlebar-button"
+              onClick={handleToggleMaximize}
+              aria-label={isMaximized ? "Restore window" : "Maximize window"}
+              title={isMaximized ? "Restore" : "Maximize"}
+            >
+              {isMaximized ? "❐" : "□"}
+            </button>
+
+            <button
+              className="titlebar-button titlebar-close"
+              onClick={() => window.electron.closeApplication()}
+              aria-label="Close application"
+              title="Close"
+            >
+              ×
+            </button>
+          </div>
+        </header>
+
+      <main className="dashboard-container">
+        <aside className="nav-drawer">
           <div>
             <header>
               <Icons.AppLogo className="app-logo" />
-              <h1>Trixie</h1>
+              <h1>Trace</h1>
             </header>
 
-            <section className='search-box-container'>
-              <Icons.Search className='search-icon' />
-              <input type="text" placeholder='Search' />
-            </section>
-
             <NavDrawerMenu
-              items={[
-                { icon: Icons.Dashboard, title: 'Dashboard', element: DashboardTab },
-                { icon: Icons.Controller, title: 'Controller', element: Controller },
-                { icon: Icons.Activities, title: 'Activities', element: Activities },
-                { icon: Icons.CameraOutline, title: 'Vision', element: Vision },
-                { icon: Icons.Settings, title: 'Settings', element: Settings }
-              ]}
-              onClick={selectedElement => setActiveTab(selectedElement)}
+              items={navigationItems}
+              activeItem={activePage}
+              onClick={setActivePage}
             />
           </div>
+        </aside>
 
-          <section className='user-info-container'>
-            <img
-              src="src/assets/default_user.png"
-              alt="User Profile Picture"
-              width={35}
-              height={35}
-            />
+        <section className="content-window">
+          <div key={activePage} className="page-transition">
+            {activePage === "Home" && (
+              <Home onNavigate={() => setActivePage("Control Center")} />
+            )}
 
-            <div>
-              <h3>Juan Dela Cruz</h3>
-              <p>XXXX-XXXX</p>
-            </div>
+            {activePage === "Control Center" && <ControlCenter />}
 
-            <div className='user-more-container'>
-              <Icons.TripleDot
-                className='user-more'
-                onClick={() => setLogOut({button: true})}
-              />
-
-              <button
-                className={clsx('log-out-button', !logOut.showLogOutButton && 'hide')}
-                onClick={() => setLogOut({button: false, prompt: true})}
-                ref={logOutButtonRef}
-              >
-                <Icons.LogOut className='log-out-button-icon' /> Log Out
-              </button>
-
-              {logOut.showLogOutPrompt && (
-                <section className='log-out-prompt-bg'>
-                  <div className='log-out-prompt-container'>
-                    <h2>Log Out</h2>
-                    <p>Are you sure you want to leave?</p>
-                    <div>
-                      <button className='yes-button' onClick={authContext.logOut}>
-                        Yes
-                      </button>
-                      <button className='no-button' onClick={() => setLogOut({prompt: false})}>
-                        No
-                      </button>
-                    </div>
-                  </div>
-                </section>
-              )}
-            </div>
-          </section>
-        </section>
-
-        <section className='content-window'>
-          {activeTab}
+            {activePage === "Activities" && <h2>Activities</h2>}
+          </div>
         </section>
       </main>
+    </div>
     </CameraProvider>
   );
-}
+};
 
-export default Dashboard
+export default Dashboard;

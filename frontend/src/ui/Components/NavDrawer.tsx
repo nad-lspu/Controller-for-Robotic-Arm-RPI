@@ -1,56 +1,59 @@
-import { useState, type JSX } from 'react'
-import { type IconType } from 'react-icons'
-import clsx from 'clsx'
-import './NavDrawer.css'
 
-interface NavDrawerMenuProps {
-  items: ItemData[],
-  onClick: (selectedElement: JSX.Element) => void
+import type { IconType } from "react-icons";
+import clsx from "clsx";
+import "./NavDrawer.css";
+
+interface ItemData {
+  icon: IconType;
+  title: string;
 }
 
-type ItemData = {
-  icon: IconType,
-  title: string,
-  element: () => JSX.Element,
+interface NavDrawerMenuProps {
+  items: ItemData[];
+  activeItem: string;
+  onClick: (selectedItem: string) => void;
 }
 
 interface NavDrawerItemProps {
-  Icon: IconType
-  title: string
-  active?: boolean,
-  onClick: () => void
+  Icon: IconType;
+  title: string;
+  active: boolean;
+  onClick: () => void;
 }
 
-export const NavDrawerMenu = ({ items, onClick }: NavDrawerMenuProps) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const menus = items.map((item, index) => 
-    <NavDrawerItem
-      key={item.title}
-      Icon={item.icon} 
-      title={item.title} 
-      active={activeIndex === index}
-      onClick={
-        () => {
-          if (activeIndex === index) return;
-          onClick(<item.element />);
-          setActiveIndex(index);
-        }
-      }
-    />)
+export const NavDrawerMenu = ({
+  items,
+  activeItem,
+  onClick,
+}: NavDrawerMenuProps) => {
   return (
-    <section className='nav-drawer-menu'>
-      {menus}
-    </section>
-  )
-}
+    <nav className="nav-drawer-menu">
+      {items.map((item) => (
+        <NavDrawerItem
+          key={item.title}
+          Icon={item.icon}
+          title={item.title}
+          active={activeItem === item.title}
+          onClick={() => onClick(item.title)}
+        />
+      ))}
+    </nav>
+  );
+};
 
-export const NavDrawerItem = ({ Icon, title, active, onClick }: NavDrawerItemProps) => {
-    return (
-        <div 
-          className={clsx('nav-drawer-item', active ? 'nav-active' : '')}
-          onClick={onClick}
-        >
-          <Icon className='nav-drawer-item-icon' /> {title}
-        </div>
-    )
-}
+export const NavDrawerItem = ({
+  Icon,
+  title,
+  active,
+  onClick,
+}: NavDrawerItemProps) => (
+  <button
+    type="button"
+    className={clsx("nav-drawer-item", active && "nav-active")}
+    onClick={onClick}
+    aria-current={active ? "page" : undefined}
+  >
+    <Icon className="nav-drawer-item-icon" />
+    <span>{title}</span>
+  </button>
+);

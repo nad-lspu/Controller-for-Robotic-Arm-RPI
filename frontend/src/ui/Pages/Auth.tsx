@@ -49,7 +49,7 @@ const Auth = () => {
     <main className="auth-main-container">
       <section className="logo-name-container">
         <Icons.AppLogo className="app-logo" />
-        <h1>Trixie</h1>
+        <h1>Trace</h1>
       </section>
       {loginScreen ? (
         <SignInForm toggleForm={toggleForm} showToast={showToast} />

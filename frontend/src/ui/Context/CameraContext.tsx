@@ -12,6 +12,7 @@ import {
 interface CameraContextType {
   cameraFeedUrl: string | null;
   isCameraConnected: boolean;
+  cameraConnectionStatus: CameraConnectionStatus;
   connectCamera: () => void;
   disconnectCamera: () => void;
 }
@@ -27,6 +28,19 @@ interface CameraProviderProps {
 export const CameraProvider = ({ children }: CameraProviderProps) => {
   const [cameraFeedUrl, setCameraFeedUrl] = useState<string | null>(null);
   const [isCameraConnected, setIsCameraConnected] = useState(false);
+  const [cameraConnectionStatus, setCameraConnectionStatus] =
+    useState<CameraConnectionStatus>("disconnected");
+
+  useEffect(() => {
+    const unsubscribe = window.electron.cameraConnectionStatusListener(
+      (status) => {
+        setCameraConnectionStatus(status);
+        setIsCameraConnected(status === "connected");
+      }
+    );
+
+    return unsubscribe;
+  }, []);
 
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const cameraFeedBlobURLRef = useRef<string | null>(null);
@@ -46,6 +60,7 @@ export const CameraProvider = ({ children }: CameraProviderProps) => {
 
     setCameraFeedUrl(null);
     setIsCameraConnected(false);
+    setCameraConnectionStatus("disconnected");
   }, []);
 
   const connectCamera = useCallback(() => {
@@ -64,8 +79,6 @@ export const CameraProvider = ({ children }: CameraProviderProps) => {
         setCameraFeedUrl(imageBlobURL);
       }
     );
-
-    setIsCameraConnected(true);
   }, []);
 
   // The camera is disconnected only when the provider unmounts.
@@ -80,6 +93,7 @@ export const CameraProvider = ({ children }: CameraProviderProps) => {
       value={{
         cameraFeedUrl,
         isCameraConnected,
+        cameraConnectionStatus,
         connectCamera,
         disconnectCamera,
       }}

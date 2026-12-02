@@ -1,43 +1,51 @@
+
 .nav-drawer-menu {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: start;
-    gap: 0.3rem;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.4rem;
     width: 100%;
+    margin-top: 2rem;
 }
 
-.nav-drawer-menu 
-.nav-drawer-item {
-    padding: 0.7rem;
+.nav-drawer-menu .nav-drawer-item {
+    padding: 0.8rem 0.75rem;
     width: 100%;
-    text-align: start;
+    min-height: 44px;
+    text-align: left;
     display: flex;
     flex-direction: row;
     align-items: center;
-    border-radius: 12px;
-    gap: 1rem;
-    transition-property: background-color, box-shadow;
-    transition-duration: 150ms;
-    transition-timing-function: ease-in-out;
+    border: none;
+    border-radius: 10px;
+    gap: 0.85rem;
+    background: transparent;
+    color: var(--text-general);
+    font-family: inherit;
     font-size: 0.9rem;
-}
-
-.nav-drawer-menu 
-.nav-drawer-item:hover {
-    background-color: var(--nav-drawer-item-hover);
     cursor: pointer;
+    transition: background-color 150ms ease-in-out,
+                box-shadow 150ms ease-in-out;
 }
 
-.nav-drawer-menu
-.nav-drawer-item.nav-active {
+.nav-drawer-menu .nav-drawer-item:hover {
+    background-color: var(--nav-drawer-item-hover);
+}
+
+.nav-drawer-menu .nav-drawer-item:focus-visible {
+    outline: 2px solid var(--primary-button);
+    outline-offset: 2px;
+}
+
+.nav-drawer-menu .nav-drawer-item.nav-active {
     background-color: var(--nav-drawer-item-active);
     box-shadow: var(--shadow-light);
+    color: var(--text-heading);
 }
 
-.nav-drawer-menu 
-.nav-drawer-item 
-.nav-drawer-item-icon {
-    font-size: 1.4rem;
+.nav-drawer-menu .nav-drawer-item .nav-drawer-item-icon {
+    flex-shrink: 0;
+    font-size: 1.3rem;
     vertical-align: middle;
 }

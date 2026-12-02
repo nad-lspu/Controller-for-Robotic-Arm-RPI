@@ -6,12 +6,16 @@ electron.contextBridge.exposeInMainWorld("electron", {
     ipcOn("serverStart", (event, data) => {
       callback(data);
     }),
+  getServerStartStatus: () => ipcInvoke("getServerStartStatus"),
   setServoAngle: (angle, servo_channel) =>
     ipcSend("setServoAngle", { angle, servo_channel }),
   getCurrentAngles: () => ipcInvoke("getCurrentAngles"),
   setDetectionSettings: (settings) =>
     ipcInvoke("setDetectionSettings", settings),
   closeApplication: () => ipcInvoke("closeApplication"),
+  minimizeWindow: () => ipcInvoke("minimizeWindow"),
+  toggleMaximizeWindow: () => ipcInvoke("toggleMaximizeWindow"),
+  isWindowMaximized: () => ipcInvoke("isWindowMaximized"),
   signIn: (signInParams) => ipcInvoke("signIn", signInParams),
   register: (registerCredentials) => ipcInvoke("register", registerCredentials),
   connectServoWS: () => ipcInvoke("connectServoWS"),
@@ -24,6 +28,10 @@ electron.contextBridge.exposeInMainWorld("electron", {
     });
   },
   closeCameraWS: () => ipcInvoke("closeCameraWS"),
+  cameraConnectionStatusListener: (callback) =>
+  ipcOn("cameraConnectionStatus", (_event, status) => {
+    callback(status);
+  }),
 } satisfies Window["electron"]);
 
 function ipcInvoke<Key extends keyof EventPayloadMapping>(
